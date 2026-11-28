@@ -3,7 +3,7 @@ import queue
 import threading
 import time
 
-from cobra.playback.stream import StreamWorker
+from backend.playback.stream import StreamWorker
 
 
 class StreamManager:

@@ -2,8 +2,8 @@ import csv
 import random
 import os
 
-from cobra.filters.controller import FilterController
-from cobra.paths import DATA_DIR
+from backend.filters.controller import FilterController
+from backend.paths import DATA_DIR
 
 DEFAULT_DB = DATA_DIR / "spotify_data.csv"
 

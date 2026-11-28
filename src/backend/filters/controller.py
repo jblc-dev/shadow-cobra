@@ -19,7 +19,7 @@ class FilterController:
 
     def set_property(self, property_name: str, min: float = -1, max: float = -1):
         if not hasattr(self, property_name):
-            return
+            raise ValueError(f"No filter property named:{property_name}"):
         if property_name == "genre":
             if isinstance(min, (str, list, tuple, set)):
                 self.genre = min

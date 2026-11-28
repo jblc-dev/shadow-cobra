@@ -17,7 +17,7 @@ describe('<Counter />', () => {
     fireEvent.click(button);
     // Solid batches DOM updates; flush() applies them synchronously.
     flush();
-    expect(button).toHaveTextContent('Clicks: 1');
+    expect(button).toHaveTextContent('Clicks: 9');
   });
 
   test('a click re-runs one scope and trips no diagnostic', async () => {
@@ -30,7 +30,7 @@ describe('<Counter />', () => {
         const button = getByRole('button');
         fireEvent.click(button);
         flush();
-        expect(button).toHaveTextContent('Clicks: 1');
+        expect(button).toHaveTextContent('Clicks: 9');
       },
       { scenario: 'counter-click' },
     );

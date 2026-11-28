@@ -9,21 +9,24 @@ class MPVPlayerController:
     def __init__(self):
         self.process =None
         self.socket_path = "/tmp/mpv-socket"
-    def start_player(self,stream_stdout):
+    def start_player(self, stream_stdout, volume=None):
         self.clean_up()
         if shutil.which("mpv") is None:
             logging.error("mpv not found on PATH; install mpv to play audio")
             self.process = None
             return False
+        command = [
+            "mpv",
+            "--no-video",
+            "--really-quiet",
+            f"--input-ipc-server={self.socket_path}",
+        ]
+        if volume is not None:
+            command.append(f"--volume={max(0, min(100, int(volume)))}")
+        command.append("-")
         try:
             self.process = subprocess.Popen(
-                [
-                    "mpv",
-                    "--no-video",       
-                    "--really-quiet",      
-                    f"--input-ipc-server={self.socket_path}",
-                    "-",                   
-                ],
+                command,
                 stdin=stream_stdout,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,

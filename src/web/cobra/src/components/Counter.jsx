@@ -5,7 +5,7 @@ export default function Counter() {
   return (
     <button
       class="cursor-pointer rounded border border-slate-300 px-6 py-2 text-base hover:bg-slate-100"
-      onClick={() => setCount(count() + 1)}
+      onClick={() => setCount(count() + 9)}
       type="button"
     >
       Clicks: {count()}

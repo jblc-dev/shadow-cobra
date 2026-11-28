@@ -14,8 +14,8 @@ dependencies = [
 ]
 
 [project.scripts]
-cobra = "cobra.cli:main"
-cobra-gui = "cobra.web.server:main"
+cobra = "backend.cli:main"
+cobra-gui = "backend.web.server:main"
 
 [project.optional-dependencies]
 dev = []

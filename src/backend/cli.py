@@ -1,7 +1,7 @@
 """Interactive command-line player for testing streaming.
 
 Run with:
-    .venv/bin/python -m cobra.cli
+    .venv/bin/python -m backend.cli
 
 Type a track name and press Enter to add it to the queue. Bare commands:
 
@@ -16,7 +16,7 @@ Type a track name and press Enter to add it to the queue. Bare commands:
     quit            exit
 """
 
-from cobra import MusicPlayer
+from backend import MusicPlayer
 
 
 HELP = """
