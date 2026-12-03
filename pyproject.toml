@@ -7,9 +7,12 @@ name = "cobra"
 version = "0.0.1"
 description = "Discover new music"
 readme = "README.md"
-requires-python = ">=3"
+requires-python = ">=3.10"
 dependencies = [
+   "fastapi",
    "networkx",
+   "pydantic",
+   "uvicorn",
    "yt-dlp"
 ]
 
