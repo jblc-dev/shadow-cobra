@@ -9,3 +9,10 @@ class Filter_parameters(BaseModel):
     year: list[int] | None = None
     genre: str | None = None
     bpm: list[int | float] | None = None
+
+class TrackAddRequest(BaseModel):
+    track_id: str
+    source: str = "user" 
+
+class ReorderQueueRequest(BaseModel):
+    track_ids: List[str] 
