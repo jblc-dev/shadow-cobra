@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Filter_parameters(BaseModel):
@@ -10,9 +10,10 @@ class Filter_parameters(BaseModel):
     genre: str | None = None
     bpm: list[int | float] | None = None
 
+
 class TrackAddRequest(BaseModel):
-    track_id: str
-    source: str = "user" 
+    track_id: str = Field(min_length=1)
+
 
 class ReorderQueueRequest(BaseModel):
-    track_ids: List[str] 
+    track_ids: list[str]

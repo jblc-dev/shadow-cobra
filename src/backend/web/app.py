@@ -5,7 +5,7 @@ from fastapi import FastAPI
 
 from backend import DbHelper
 from backend.web.errors import install_error_handlers
-from backend.web.routes import filter, health, stream, tracks
+from backend.web.routes import filter, health, queue, stream
 
 
 def create_app(db_path: str | None = None) -> FastAPI:
@@ -19,7 +19,7 @@ def create_app(db_path: str | None = None) -> FastAPI:
     app = FastAPI(lifespan=lifespan)
     install_error_handlers(app)
 
-    for router in (health.router, filter.router, tracks.router, stream.router):
+    for router in (health.router, filter.router, queue.router, stream.router):
         app.include_router(router)
 
     return app

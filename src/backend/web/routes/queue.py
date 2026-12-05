@@ -1,28 +1,57 @@
+from dataclasses import asdict
+
 from fastapi import APIRouter, Depends, HTTPException
 
-from backend import DbHelper
-from backend.web.deps import get_db, get_db_lock, get_session
-from backend.web.filters import filter_from_session
-from backend.web.session import SessionState
-from backend.web.schemas import Queue
+from backend.web.deps import get_session
+from backend.web.schemas import ReorderQueueRequest, TrackAddRequest
+from backend.web.session import USER_SOURCE, SessionState
 
-router = APIRouter(tags=["tracks"])
+router = APIRouter(tags=["queue"])
+
+
+def _queue_response(session: SessionState) -> dict:
+    return {"queue": session.queue_snapshot()}
+
 
 @router.get("/queue/")
-def get_queue(session: SessionState = Depends(get_session)):
-    return {"queue": session.queue}
+def get_queue(session: SessionState = Depends(get_session)) -> dict:
+    return _queue_response(session)
+
 
 @router.post("/queue/add")
-def add_to_queue(payload: TrackAddRequest, session: SessionState = Depends(get_session)):
-    session.add_track(payload.track_id, source=payload.source)
-    return {"status": "success", "queue": session.queue}
+def add_to_queue(
+    payload: TrackAddRequest,
+    session: SessionState = Depends(get_session),
+) -> dict:
+    session.add_track(payload.track_id, source=USER_SOURCE)
+    return {"status": "success", **_queue_response(session)}
+
 
 @router.delete("/queue/remove/{track_id}")
-def remove_from_queue(track_id: str, session: SessionState = Depends(get_session)):
+def remove_from_queue(
+    track_id: str,
+    session: SessionState = Depends(get_session),
+) -> dict:
     session.remove_track(track_id)
-    return {"status": "success", "queue": session.queue}
+    return {"status": "success", **_queue_response(session)}
+
 
 @router.post("/queue/order")
-def update_queue_order(payload: ReorderQueueRequest, session: SessionState = Depends(get_session)):
-    session.reorder_queue(payload.track_ids)
-    return {"status": "success", "queue": session.queue}
+def update_queue_order(
+    payload: ReorderQueueRequest,
+    session: SessionState = Depends(get_session),
+) -> dict:
+    try:
+        session.reorder_queue(payload.track_ids)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"status": "success", **_queue_response(session)}
+
+
+@router.post("/queue/next")
+def next_track(session: SessionState = Depends(get_session)) -> dict:
+    item = session.pop_next()
+    return {
+        "item": asdict(item) if item is not None else None,
+        **_queue_response(session),
+    }
