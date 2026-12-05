@@ -1,8 +1,8 @@
 import logging
 import queue
 
-from cobra.playback.mpv import MPVPlayerController
-from cobra.playback.stream_manager import StreamManager
+from backend.playback.mpv import MPVPlayerController
+from backend.playback.stream_manager import StreamManager
 
 
 class MusicPlayer:
@@ -12,6 +12,7 @@ class MusicPlayer:
         self.mpv = MPVPlayerController()
         self.worker_manager = StreamManager(self.queue)
         self.worker_manager.start()
+        self.volume = 100
 
     def add_track(self, track):
         self.queue.put(track)
@@ -24,7 +25,7 @@ class MusicPlayer:
             return False
         if stream_pipe is None:
             return False
-        return self.mpv.start_player(stream_pipe)
+        return self.mpv.start_player(stream_pipe, volume=self.volume)
 
     def pause(self):
         self.mpv.pause_song()
@@ -33,14 +34,15 @@ class MusicPlayer:
         self.mpv.start_song()
 
     def set_volume(self, level):
-        self.mpv.set_volume(level)
+        self.volume = max(0, min(100, int(level)))
+        self.mpv.set_volume(self.volume)
 
     def skip(self):
         self.mpv.clean_up()
         self.worker_manager.skip()
         stream_pipe = self.worker_manager.get_active_stream(timeout=1.0)
         if stream_pipe is not None:
-            self.mpv.start_player(stream_pipe)
+            self.mpv.start_player(stream_pipe, volume=self.volume)
 
     def stop(self):
         self.mpv.clean_up()

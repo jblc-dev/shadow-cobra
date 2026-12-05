@@ -1,7 +1,7 @@
 import json
 import networkx as nx
 
-from cobra.paths import DATA_DIR
+from backend.paths import DATA_DIR
 
 DATA_FILE = DATA_DIR / "musicmap-graph.json"
 CLEANED_DATA_FILE = DATA_DIR / "musicmap-graph-cleaned.json"

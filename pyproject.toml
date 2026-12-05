@@ -7,15 +7,18 @@ name = "cobra"
 version = "0.0.1"
 description = "Discover new music"
 readme = "README.md"
-requires-python = ">=3"
+requires-python = ">=3.10"
 dependencies = [
+   "fastapi",
    "networkx",
+   "pydantic",
+   "uvicorn",
    "yt-dlp"
 ]
 
 [project.scripts]
-cobra = "cobra.cli:main"
-cobra-gui = "cobra.web.server:main"
+cobra = "backend.cli:main"
+cobra-gui = "backend.web.server:main"
 
 [project.optional-dependencies]
 dev = []

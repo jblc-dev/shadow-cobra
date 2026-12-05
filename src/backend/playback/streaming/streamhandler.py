@@ -3,10 +3,9 @@ import queue
 import threading
 import time
 
-from cobra.playback.stream import StreamWorker
+from backend.playback.stream import StreamWorker
 
-
-class StreamManager:
+class StreamHandler:
 
     def __init__(self, track_queue):
         self.queue = track_queue
@@ -25,7 +24,7 @@ class StreamManager:
                 return
             self.is_running = True
         self._thread = threading.Thread(
-            target=self._run, daemon=True, name="stream-manager"
+            target=self._run, daemon=True, name="stream-handler"
         )
         self._thread.start()
 
