@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 
 from fastapi import Request, Response
 
+from backend.web.content_engine import Engine
+
 SESSION_COOKIE = "cobra_session"
 
 USER_SOURCE = "user"
@@ -18,6 +20,7 @@ class QueueItem:
 
 @dataclass
 class SessionState:
+    engine: Engine = field(repr=False, compare=False)
     filter: dict | None = None
     queue: list[QueueItem] = field(default_factory=list)
     _lock: threading.Lock = field(
@@ -67,6 +70,12 @@ class SessionState:
                 return None
             return self.queue.pop(0)
 
+    def add_auto_track(self, track_id: str) -> None:
+        self.add_track(track_id, source=AUTO_SOURCE)
+
+    def fill_queue(self) -> None:
+        self.engine.fill_queue(self)
+
     def queue_snapshot(self) -> list[dict]:
         with self._lock:
             return [
@@ -84,7 +93,7 @@ def load_session(request: Request, response: Response) -> SessionState:
             return state
 
     session_id = secrets.token_urlsafe(32)
-    state = SessionState()
+    state = SessionState(engine=Engine(request.app.state.db))
     sessions[session_id] = state
     response.set_cookie(SESSION_COOKIE, session_id, httponly=True, samesite="lax")
     return state

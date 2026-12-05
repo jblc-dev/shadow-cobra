@@ -15,6 +15,7 @@ def _queue_response(session: SessionState) -> dict:
 
 @router.get("/queue/")
 def get_queue(session: SessionState = Depends(get_session)) -> dict:
+    session.fill_queue()
     return _queue_response(session)
 
 
@@ -24,6 +25,7 @@ def add_to_queue(
     session: SessionState = Depends(get_session),
 ) -> dict:
     session.add_track(payload.track_id, source=USER_SOURCE)
+    session.fill_queue()
     return {"status": "success", **_queue_response(session)}
 
 
@@ -33,6 +35,7 @@ def remove_from_queue(
     session: SessionState = Depends(get_session),
 ) -> dict:
     session.remove_track(track_id)
+    session.fill_queue()
     return {"status": "success", **_queue_response(session)}
 
 
@@ -45,12 +48,14 @@ def update_queue_order(
         session.reorder_queue(payload.track_ids)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    session.fill_queue()
     return {"status": "success", **_queue_response(session)}
 
 
 @router.post("/queue/next")
 def next_track(session: SessionState = Depends(get_session)) -> dict:
     item = session.pop_next()
+    session.fill_queue()
     return {
         "item": asdict(item) if item is not None else None,
         **_queue_response(session),
